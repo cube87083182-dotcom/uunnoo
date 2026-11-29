@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -730,6 +731,107 @@
             box-shadow: 0 0 55px 22px rgba(0, 176, 255, 0.95), inset 0 0 25px #d500f9;
         }
 
+        /* 단계별 진화 불기둥 (Lv2: 초록 4+, Lv3: 파랑 6+, Lv4: 무지개 8+) */
+        .fire-pillar-fx.green-pillar {
+            transform: translate(-50%, -82%) scale(1.1);
+        }
+        .fire-pillar-fx.green-pillar .fire-column-outer {
+            background: linear-gradient(to top,
+                #ffffff 0%,
+                #b9f6ca 22%,
+                #00e676 55%,
+                #1b5e20 82%,
+                rgba(5, 46, 22, 0) 100%
+            );
+            box-shadow: 0 0 58px 20px rgba(0, 230, 118, 0.9);
+        }
+        .fire-pillar-fx.green-pillar .fire-ground-ring {
+            border-color: #b9f6ca;
+            background: radial-gradient(ellipse at center, rgba(185, 246, 202, 0.9) 0%, rgba(0, 200, 83, 0.75) 55%, transparent 75%);
+            box-shadow: 0 0 44px 16px rgba(0, 230, 118, 0.95), inset 0 0 20px #b9f6ca;
+        }
+
+        .fire-pillar-fx.blue-pillar {
+            transform: translate(-50%, -82%) scale(1.22);
+        }
+        .fire-pillar-fx.blue-pillar .fire-column-outer {
+            background: linear-gradient(to top,
+                #ffffff 0%,
+                #82b1ff 22%,
+                #2979ff 55%,
+                #0d47a1 82%,
+                rgba(8, 28, 69, 0) 100%
+            );
+            box-shadow: 0 0 65px 24px rgba(41, 121, 255, 0.95);
+        }
+        .fire-pillar-fx.blue-pillar .fire-ground-ring {
+            border-color: #82b1ff;
+            background: radial-gradient(ellipse at center, rgba(130, 177, 255, 0.92) 0%, rgba(41, 121, 255, 0.78) 55%, transparent 75%);
+            box-shadow: 0 0 50px 20px rgba(41, 121, 255, 0.98), inset 0 0 22px #82b1ff;
+        }
+
+        /* 금지(스킵) 카드 전용 대형 금지 표시 애니메이션 */
+        .skip-seal-fx {
+            position: fixed;
+            z-index: 985;
+            pointer-events: none;
+            width: 170px;
+            height: 170px;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .skip-seal-ring {
+            position: absolute;
+            width: 155px;
+            height: 155px;
+            border-radius: 50%;
+            border: 8px solid rgba(255, 59, 48, 0.9);
+            box-shadow: 0 0 35px rgba(255, 59, 48, 0.85), inset 0 0 25px rgba(255, 59, 48, 0.6);
+            animation: skipShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .skip-seal-icon {
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 6.8rem;
+            line-height: 1;
+            color: #ff2d20;
+            -webkit-text-stroke: 4px #ffffff;
+            filter: drop-shadow(0 0 24px rgba(255, 45, 32, 0.98)) drop-shadow(0 8px 0 #7f1d1d);
+            animation: skipSlamStamp 1.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+
+        .skip-seal-label {
+            margin-top: -6px;
+            padding: 3px 12px;
+            border-radius: 9999px;
+            background: rgba(127, 29, 29, 0.95);
+            border: 2px solid #fca5a5;
+            color: #ffffff;
+            font-family: 'Black Han Sans', sans-serif;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+            animation: skipSlamStamp 1.2s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+
+        @keyframes skipSlamStamp {
+            0% { transform: scale(2.8) rotate(-22deg); opacity: 0; }
+            22% { transform: scale(0.92) rotate(4deg); opacity: 1; }
+            36% { transform: scale(1.08) rotate(-2deg); opacity: 1; }
+            78% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0.75) translateY(-16px); opacity: 0; }
+        }
+
+        @keyframes skipShockwave {
+            0% { transform: scale(0.4); opacity: 0; }
+            25% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+
         /* 로비 배경 부유 3D 카드 장식 */
         @keyframes floatCard {
             0%, 100% { transform: translateY(0px) rotateZ(var(--rot)) rotateY(12deg); }
@@ -1110,9 +1212,10 @@
 
     <!-- 와일드 카드 색깔 선택 모달 -->
     <div id="colorPickerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-        <div class="bg-slate-900 border border-white/20 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl transform transition-all">
+        <div id="colorPickerCard" class="bg-slate-900 border border-white/20 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl transform transition-all">
             <h2 class="font-uno text-2xl text-white mb-1">색깔 선택</h2>
-            <p class="text-slate-300 text-sm mb-5">변경할 카드 색깔을 선택하세요!</p>
+            <p class="text-slate-300 text-sm mb-2">변경할 카드 색깔을 선택하세요!</p>
+            <p class="text-slate-400 text-xs mb-5">💡 바깥 배경을 터치하면 카드 내기가 취소됩니다</p>
             <div class="grid grid-cols-2 gap-3.5">
                 <button type="button" data-wild-color="red" class="wild-color-btn cursor-pointer h-20 rounded-2xl bg-gradient-to-br from-red-500 to-red-700 hover:from-red-400 hover:to-red-600 font-bold text-lg shadow-lg border-2 border-white/30 transform hover:scale-105 active:scale-95 transition">
                     🔴 빨강 (Red)
@@ -1249,6 +1352,26 @@
                 gain.connect(this.ctx.destination);
                 osc.start();
                 osc.stop(this.ctx.currentTime + 0.16);
+            }
+
+            playSkipBan() {
+                if (this.muted) return;
+                this.init();
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                [260, 175].forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + idx * 0.11 + 0.16);
+                    gain.gain.setValueAtTime(0.24, now + idx * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.11 + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now + idx * 0.11);
+                    osc.stop(now + idx * 0.11 + 0.19);
+                });
             }
 
             playStackCharge(stackTotal) {
@@ -2172,6 +2295,9 @@
                 } else if (msg.type === 'FX_FIRE_PILLAR') {
                     const localTarget = globalToLocalSeat(msg.targetSlot);
                     triggerFirePillar(localTarget, msg.label, msg.stackAmount);
+                } else if (msg.type === 'FX_SKIP_SEAL') {
+                    const localTarget = globalToLocalSeat(msg.targetSlot);
+                    triggerSkipSeal(localTarget, msg.label);
                 } else if (msg.type === 'FX_STACK_PUNISH') {
                     const localVictim = globalToLocalSeat(msg.victimSlot);
                     triggerStackPunishmentVisualOnly(localVictim, msg.totalPenalty);
@@ -2558,9 +2684,9 @@
             if (firstCard.type === 'skip') {
                 const skippedName = getPlayerDisplayName(state.currentPlayer);
                 showToast(`시작 카드 스킵! ${skippedName} 차례가 건너뜁니다.`);
-                triggerFirePillar(globalToLocalSeat(state.currentPlayer), 'SKIP! ⊘', 0);
+                triggerSkipSeal(globalToLocalSeat(state.currentPlayer), '턴 금지! ⊘');
                 if (net.mode === 'online_host') {
-                    broadcastToGuests({ type: 'FX_FIRE_PILLAR', targetSlot: state.currentPlayer, label: 'SKIP! ⊘', stackAmount: 0 });
+                    broadcastToGuests({ type: 'FX_SKIP_SEAL', targetSlot: state.currentPlayer, label: '턴 금지! ⊘' });
                 }
                 state.currentPlayer = getNextPlayerIndex(state.currentPlayer, 1);
                 if (net.mode === 'ai' && state.currentPlayer !== 0) scheduleAiTurn();
@@ -2658,116 +2784,44 @@
         }
 
         /**
-         * 카드를 낸 사람 위치에서 1.65배 크게 보여준 뒤 중앙 버리는 더미로 날아가는 2단계 3D 연출
+         * 금지(스킵) 카드 피격자 위치에 대형 금지 마크(⊘) 애니메이션
          */
-        function animateCardShowcaseAndThrow(localPlayerIdx, cardData, onComplete, displayNameOverride = null) {
-            const sourceEl = localPlayerIdx === 0
-                ? document.getElementById('playerHand')
-                : document.getElementById(`aiZone-${localPlayerIdx}`);
-            const targetEl = document.getElementById('discardPile');
+        function triggerSkipSeal(localTargetIdx, labelText = '턴 금지! ⊘') {
+            const targetEl = localTargetIdx === 0
+                ? document.getElementById('playerBadge')
+                : document.getElementById(`aiZone-${localTargetIdx}`);
 
-            if (!sourceEl || !targetEl) {
-                if (onComplete) onComplete();
-                return;
-            }
+            if (!targetEl) return;
 
-            const fromRect = sourceEl.getBoundingClientRect();
-            const toRect = targetEl.getBoundingClientRect();
+            const rect = targetEl.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = localTargetIdx === 0 ? rect.top - 25 : rect.top + rect.height / 2;
 
-            let startX = fromRect.left + fromRect.width / 2 - 42;
-            let startY = fromRect.top + fromRect.height / 2 - 63;
+            const seal = document.createElement('div');
+            seal.className = 'skip-seal-fx';
+            seal.style.left = `${centerX}px`;
+            seal.style.top = `${centerY}px`;
+            seal.innerHTML = `
+                <div class="skip-seal-ring"></div>
+                <div class="skip-seal-icon">⊘</div>
+                <div class="skip-seal-label">${labelText}</div>
+            `;
 
-            let showcaseX = startX;
-            let showcaseY = startY;
+            document.body.appendChild(seal);
+            sfx.playSkipBan();
 
-            if (localPlayerIdx === 0) {
-                showcaseY = Math.max(140, startY - 115);
-            } else if (localPlayerIdx === 2) {
-                showcaseY = startY + 75;
-            } else if (localPlayerIdx === 1) {
-                showcaseX = startX + 85;
-            } else if (localPlayerIdx === 3) {
-                showcaseX = startX - 85;
-            }
-
-            const flyer = document.createElement('div');
-            flyer.className = 'flying-card';
-            flyer.style.left = `${startX}px`;
-            flyer.style.top = `${startY}px`;
-            flyer.style.transform = 'scale(0.55) rotateY(90deg)';
-            flyer.style.transition = 'all 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
-
-            const cardVisual = createCardElement(cardData);
-            cardVisual.classList.add('flying-card-glow');
-            flyer.appendChild(cardVisual);
-
-            const globalSlot = localToGlobalSeat(localPlayerIdx);
-            const tag = document.createElement('div');
-            tag.className = 'played-by-tag';
-            tag.textContent = displayNameOverride || getPlayerDisplayName(globalSlot);
-            flyer.appendChild(tag);
-
-            document.body.appendChild(flyer);
-            sfx.playCardShowcase();
-
-            requestAnimationFrame(() => {
-                flyer.style.left = `${showcaseX}px`;
-                flyer.style.top = `${showcaseY}px`;
-                flyer.style.transform = 'scale(1.65) rotateY(0deg) rotateZ(0deg)';
-            });
+            const body = document.getElementById('appBody');
+            body.classList.remove('shake-active');
+            void body.offsetWidth;
+            body.classList.add('shake-active');
 
             setTimeout(() => {
-                tag.style.opacity = '0';
-                flyer.style.transition = 'all 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
-                flyer.style.left = `${toRect.left + toRect.width / 2 - 42}px`;
-                flyer.style.top = `${toRect.top + toRect.height / 2 - 63}px`;
-                flyer.style.transform = `scale(1) rotateZ(${(Math.random() - 0.5) * 24}deg)`;
-                sfx.playCardSlide();
-            }, 440);
-
-            setTimeout(() => {
-                flyer.remove();
-                if (onComplete) onComplete();
-            }, 790);
-        }
-
-        function animateSimpleFly(fromEl, toEl, cardData, isFaceUp = true, onComplete) {
-            if (!fromEl || !toEl) {
-                if (onComplete) onComplete();
-                return;
-            }
-            const fromRect = fromEl.getBoundingClientRect();
-            const toRect = toEl.getBoundingClientRect();
-
-            const flyer = document.createElement('div');
-            flyer.className = 'flying-card';
-            flyer.style.left = `${fromRect.left + fromRect.width / 2 - 42}px`;
-            flyer.style.top = `${fromRect.top + fromRect.height / 2 - 63}px`;
-            flyer.style.transform = 'scale(0.85)';
-            flyer.style.transition = 'all 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
-
-            if (isFaceUp && cardData) {
-                flyer.appendChild(createCardElement(cardData));
-            } else {
-                flyer.innerHTML = `<div class="uno-card"><div class="uno-card-back"><span>UNO</span></div></div>`;
-            }
-
-            document.body.appendChild(flyer);
-
-            requestAnimationFrame(() => {
-                flyer.style.left = `${toRect.left + toRect.width / 2 - 42}px`;
-                flyer.style.top = `${toRect.top + toRect.height / 2 - 63}px`;
-                flyer.style.transform = `scale(1) rotateZ(${(Math.random() - 0.5) * 20}deg)`;
-            });
-
-            setTimeout(() => {
-                flyer.remove();
-                if (onComplete) onComplete();
-            }, 390);
+                seal.remove();
+            }, 1250);
         }
 
         /**
-         * 피격자 위치에 솟구치는 3D 불기둥 애니메이션
+         * 피격자 위치에 솟구치는 3D 불기둥 애니메이션 (누적 장수에 따라 4단계 진화)
          */
         function triggerFirePillar(localTargetIdx, hitLabel = '🔥 HIT!', stackAmount = 0) {
             const targetEl = localTargetIdx === 0
@@ -2776,13 +2830,33 @@
 
             if (!targetEl) return;
 
-            const isMegaRainbow = stackAmount >= 8;
+            let stageClass = '';
+            let emberPalette = ['#fef08a', '#fb923c', '#ef4444'];
+            let emberCount = 14;
+            let isMegaShake = false;
+
+            if (stackAmount >= 8) {
+                stageClass = 'rainbow-pillar';
+                emberPalette = ['#ff1744', '#ff9100', '#ffea00', '#00e676', '#00b0ff', '#d500f9'];
+                emberCount = 28;
+                isMegaShake = true;
+            } else if (stackAmount >= 6) {
+                stageClass = 'blue-pillar';
+                emberPalette = ['#ffffff', '#82b1ff', '#2979ff', '#00b0ff'];
+                emberCount = 22;
+                isMegaShake = true;
+            } else if (stackAmount >= 4) {
+                stageClass = 'green-pillar';
+                emberPalette = ['#ffffff', '#b9f6ca', '#00e676', '#69f0ae'];
+                emberCount = 18;
+            }
+
             const rect = targetEl.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = localTargetIdx === 0 ? rect.top + 30 : rect.top + rect.height / 2 + 25;
 
             const pillar = document.createElement('div');
-            pillar.className = `fire-pillar-fx ${isMegaRainbow ? 'rainbow-pillar' : ''}`;
+            pillar.className = `fire-pillar-fx ${stageClass}`;
             pillar.style.left = `${centerX}px`;
             pillar.style.top = `${centerY}px`;
 
@@ -2794,18 +2868,19 @@
                 <div class="fire-hit-badge">${hitLabel}</div>
             `;
 
-            const emberCount = isMegaRainbow ? 24 : 14;
-            const rainbowColors = ['#ff1744', '#ff9100', '#ffea00', '#00e676', '#00b0ff', '#d500f9'];
+            const spreadX = stackAmount >= 8 ? 250 : (stackAmount >= 6 ? 210 : (stackAmount >= 4 ? 185 : 155));
+            const riseY = stackAmount >= 8 ? 175 : (stackAmount >= 6 ? 150 : (stackAmount >= 4 ? 135 : 115));
+
             for (let i = 0; i < emberCount; i++) {
                 const ember = document.createElement('div');
                 ember.className = 'fire-ember';
-                const dx = (Math.random() - 0.5) * (isMegaRainbow ? 240 : 160);
-                const dy = -(isMegaRainbow ? 160 : 120) - Math.random() * 210;
+                const dx = (Math.random() - 0.5) * spreadX;
+                const dy = -riseY - Math.random() * 210;
                 ember.style.setProperty('--dx', `${dx}px`);
                 ember.style.setProperty('--dy', `${dy}px`);
                 ember.style.animationDelay = `${Math.random() * 0.25}s`;
-                if (isMegaRainbow) {
-                    const c = rainbowColors[i % rainbowColors.length];
+                if (stackAmount >= 4) {
+                    const c = emberPalette[i % emberPalette.length];
                     ember.style.background = c;
                     ember.style.boxShadow = `0 0 14px 5px ${c}`;
                 }
@@ -2814,15 +2889,15 @@
 
             document.body.appendChild(pillar);
 
-            sfx.playFirePillar(isMegaRainbow);
+            sfx.playFirePillar(isMegaShake);
             const body = document.getElementById('appBody');
             body.classList.remove('shake-active', 'mega-shake-active');
             void body.offsetWidth;
-            body.classList.add(isMegaRainbow ? 'mega-shake-active' : 'shake-active');
+            body.classList.add(isMegaShake ? 'mega-shake-active' : 'shake-active');
 
             setTimeout(() => {
                 pillar.remove();
-            }, isMegaRainbow ? 1350 : 1150);
+            }, isMegaShake ? 1350 : 1150);
         }
 
         /**
@@ -2894,7 +2969,14 @@
 
             setTimeout(() => {
                 flyer.remove();
-                const hitText = totalPenalty >= 8 ? `🌈 MEGA +${totalPenalty} 💥` : `+${totalPenalty} 💥`;
+                let hitText = `+${totalPenalty} 💥`;
+                if (totalPenalty >= 8) {
+                    hitText = `🌈 MEGA +${totalPenalty} 💥`;
+                } else if (totalPenalty >= 6) {
+                    hitText = `⚡ BLUE +${totalPenalty} 💥`;
+                } else if (totalPenalty >= 4) {
+                    hitText = `🔥 GREEN +${totalPenalty} 💥`;
+                }
                 triggerFirePillar(localVictimIdx, hitText, totalPenalty);
 
                 const drawPileEl = document.getElementById('drawPile');
@@ -3041,6 +3123,17 @@
             }
         }
 
+        function cancelWildColorSelection() {
+            const modal = document.getElementById('colorPickerModal');
+            if (modal.classList.contains('hidden')) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (state.pendingWildCard) {
+                state.pendingWildCard = null;
+                showToast('카드 내기를 취소했습니다.');
+            }
+        }
+
         function selectWildColor(chosenColor) {
             document.getElementById('colorPickerModal').classList.add('hidden');
             document.getElementById('colorPickerModal').classList.remove('flex');
@@ -3064,12 +3157,12 @@
             const nextIdx = getNextPlayerIndex(globalPlayerIdx, 1);
 
             if (card.type === 'skip') {
-                const msg = `🔥 ${getPlayerDisplayName(nextIdx)} 차례 금지(스킵)!`;
+                const msg = `🚫 ${getPlayerDisplayName(nextIdx)} 차례 금지(스킵)!`;
                 showToast(msg);
-                triggerFirePillar(globalToLocalSeat(nextIdx), 'SKIP! ⊘', 0);
+                triggerSkipSeal(globalToLocalSeat(nextIdx), '턴 금지! ⊘');
                 if (net.mode === 'online_host') {
                     broadcastToGuests({ type: 'TOAST', text: msg });
-                    broadcastToGuests({ type: 'FX_FIRE_PILLAR', targetSlot: nextIdx, label: 'SKIP! ⊘', stackAmount: 0 });
+                    broadcastToGuests({ type: 'FX_SKIP_SEAL', targetSlot: nextIdx, label: '턴 금지! ⊘' });
                 }
                 state.currentPlayer = getNextPlayerIndex(globalPlayerIdx, 2);
             } else if (card.type === 'reverse') {
@@ -3079,9 +3172,9 @@
                 if (net.mode === 'online_host') broadcastToGuests({ type: 'TOAST', text: msg });
 
                 if (state.activeSeats.length === 2) {
-                    triggerFirePillar(globalToLocalSeat(nextIdx), 'SKIP! ⇄', 0);
+                    triggerSkipSeal(globalToLocalSeat(nextIdx), '턴 금지! ⇄');
                     if (net.mode === 'online_host') {
-                        broadcastToGuests({ type: 'FX_FIRE_PILLAR', targetSlot: nextIdx, label: 'SKIP! ⇄', stackAmount: 0 });
+                        broadcastToGuests({ type: 'FX_SKIP_SEAL', targetSlot: nextIdx, label: '턴 금지! ⇄' });
                     }
                     state.currentPlayer = globalPlayerIdx;
                 } else {
@@ -3902,20 +3995,127 @@
             [1, 2, 3].forEach(localIdx => {
                 const catchBtn = document.getElementById(`catchAi-${localIdx}`);
                 if (catchBtn) {
-                    catchBtn.addEventListener('click', () => catchOpponentUno(localIdx));
+                    catchBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        catchOpponentUno(localIdx);
+                    });
                 }
             });
 
-            // 와일드 색상 선택 버튼
+            // 와일드 색상 선택 버튼 및 바깥 배경 터치 취소
             document.querySelectorAll('.wild-color-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     selectWildColor(btn.dataset.wildColor);
                 });
             });
+            document.getElementById('colorPickerModal').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    cancelWildColorSelection();
+                }
+            });
 
             // 와일드 드로우 4 도전 모달 버튼
             document.getElementById('challengeYesBtn').addEventListener('click', () => resolveChallenge(true));
             document.getElementById('challengeNoBtn').addEventListener('click', () => resolveChallenge(false));
+        }
+
+        /**
+         * 낸 플레이어 위치에서 카드가 1.65배 크게 확대된 뒤 중앙 버리는 더미로 날아가는 2단계 3D 연출
+         */
+        function animateCardShowcaseAndThrow(localPlayerIdx, card, onComplete) {
+            const discardEl = document.getElementById('discardPile');
+            const toRect = discardEl.getBoundingClientRect();
+
+            const sourceEl = localPlayerIdx === 0
+                ? document.getElementById('playerHand')
+                : document.getElementById(`aiZone-${localPlayerIdx}`);
+            const fromRect = sourceEl.getBoundingClientRect();
+
+            const globalSlot = localToGlobalSeat(localPlayerIdx);
+            const playerName = getPlayerDisplayName(globalSlot);
+
+            const flyer = createCardElement(card);
+            flyer.classList.add('flying-card', 'flying-card-glow');
+
+            const startX = fromRect.left + fromRect.width / 2 - 42;
+            const startY = localPlayerIdx === 0
+                ? fromRect.top - 10
+                : fromRect.top + fromRect.height / 2 - 63;
+
+            const showcaseX = localPlayerIdx === 0
+                ? window.innerWidth / 2 - 42
+                : (startX * 0.65 + (toRect.left + toRect.width / 2 - 42) * 0.35);
+            const showcaseY = localPlayerIdx === 0
+                ? window.innerHeight * 0.62 - 63
+                : (startY * 0.65 + (toRect.top + toRect.height / 2 - 63) * 0.35);
+
+            const tag = document.createElement('div');
+            tag.className = 'played-by-tag';
+            tag.textContent = `${playerName}`;
+            flyer.appendChild(tag);
+
+            flyer.style.left = `${startX}px`;
+            flyer.style.top = `${startY}px`;
+            flyer.style.transform = 'scale(0.85) rotateY(90deg)';
+            flyer.style.transition = 'all 0.24s cubic-bezier(0.18, 0.89, 0.32, 1.28)';
+            document.body.appendChild(flyer);
+
+            sfx.playCardShowcase();
+
+            requestAnimationFrame(() => {
+                flyer.style.left = `${showcaseX}px`;
+                flyer.style.top = `${showcaseY}px`;
+                flyer.style.transform = 'scale(1.65) rotateY(0deg) rotateZ(-4deg)';
+            });
+
+            setTimeout(() => {
+                sfx.playCardSlide();
+                flyer.style.transition = 'all 0.26s cubic-bezier(0.4, 0, 0.2, 1)';
+                flyer.style.left = `${toRect.left}px`;
+                flyer.style.top = `${toRect.top}px`;
+                flyer.style.transform = 'scale(1) rotateZ(12deg)';
+                tag.style.opacity = '0';
+
+                setTimeout(() => {
+                    flyer.remove();
+                    if (onComplete) onComplete();
+                }, 265);
+            }, 340);
+        }
+
+        /**
+         * 덱에서 카드 뽑을 때 단순 비행 애니메이션
+         */
+        function animateSimpleFly(fromEl, toEl, cardData, isFaceUp, onComplete) {
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+
+            const flyer = isFaceUp && cardData
+                ? createCardElement(cardData)
+                : (() => {
+                    const el = document.createElement('div');
+                    el.className = 'uno-card';
+                    el.innerHTML = '<div class="uno-card-back"><span>UNO</span></div>';
+                    return el;
+                })();
+
+            flyer.classList.add('flying-card');
+            flyer.style.transition = 'all 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+            flyer.style.left = `${fromRect.left}px`;
+            flyer.style.top = `${fromRect.top}px`;
+            flyer.style.transform = 'scale(0.85)';
+            document.body.appendChild(flyer);
+
+            requestAnimationFrame(() => {
+                flyer.style.left = `${toRect.left + toRect.width / 2 - 42}px`;
+                flyer.style.top = `${toRect.top + toRect.height / 2 - 63}px`;
+                flyer.style.transform = 'scale(0.95) rotateZ(8deg)';
+            });
+
+            setTimeout(() => {
+                flyer.remove();
+                if (onComplete) onComplete();
+            }, 330);
         }
 
         // 스크립트 로드 즉시 초기화 실행
@@ -3924,3 +4124,4 @@
     </script>
 </body>
 </html>
+```
