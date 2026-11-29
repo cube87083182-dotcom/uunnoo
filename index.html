@@ -1449,9 +1449,9 @@
             const n = seats.length;
             const rel = (targetPos - myPos + n) % n;
             if (rel === 0) return 0;
-            if (n === 2) return 2; // 1:1 맞은편
-            if (n === 3) return rel === 1 ? 1 : 3;
-            return rel; // 4인: 1(좌), 2(상), 3(우)
+            if (n === 2) return 2; // 2인: 상대는 항상 상단(맞은편)
+            if (n === 3) return rel === 1 ? 1 : 3; // 3인: 좌측, 우측 배치
+            return rel; // 4인: 좌(1), 상(2), 우(3)
         }
 
         function localToGlobalSeat(localSeat) {
@@ -1460,8 +1460,13 @@
             const myPos = seats.indexOf(net.mySlot);
             const n = seats.length;
             if (localSeat === 0) return net.mySlot;
-            if (n === 2) return seats[(myPos + 1) % 2];
+            if (n === 2) {
+                // 2인일 때는 상단(2)만 상대 슬롯이고, 좌(1)·우(3)는 비어있는 슬롯(-1)
+                return localSeat === 2 ? seats[(myPos + 1) % 2] : -1;
+            }
             if (n === 3) {
+                // 3인일 때는 좌(1)·우(3)만 상대 슬롯이고, 상단(2)은 비어있는 슬롯(-1)
+                if (localSeat === 2) return -1;
                 const offset = localSeat === 1 ? 1 : 2;
                 return seats[(myPos + offset) % 3];
             }
@@ -2481,7 +2486,13 @@
             updatePlayerNameUI();
 
             if (net.mode === 'online_host') {
-                state.activeSeats = net.roster.map(r => r.slot);
+                const count = net.roster.length;
+                const visualSeats = getActiveSeatsByCount(count);
+                // 참가자 순서대로 테이블의 자연스러운 자리([0,2] 또는 [0,1,3] 또는 [0,1,2,3]) 배정
+                net.roster.forEach((member, idx) => {
+                    member.slot = visualSeats[idx];
+                });
+                state.activeSeats = visualSeats;
             } else {
                 state.activeSeats = getActiveSeatsByCount(selectedPlayerCount);
             }
@@ -2525,12 +2536,15 @@
             state.activeColor = firstCard.color === 'wild' ? COLORS[Math.floor(Math.random() * 4)] : firstCard.color;
 
             if (net.mode === 'online_host') {
-                // 각 게스트에게 게임 시작 패킷 전송
-                net.guestConns.forEach(conn => {
+                // 각 게스트에게 게임 시작 패킷 전송 (배정된 슬롯 및 갱신된 roster 포함)
+                net.guestConns.forEach((conn, idx) => {
                     if (conn && conn.open) {
+                        const member = net.roster[idx + 1];
+                        const assignedSeat = member ? member.slot : (conn._assignedSlot || 1);
+                        conn._assignedSlot = assignedSeat;
                         conn.send({
                             type: 'GAME_STARTED',
-                            yourSlot: conn._assignedSlot !== undefined ? conn._assignedSlot : 1,
+                            yourSlot: assignedSeat,
                             roster: net.roster,
                             state: serializeGameState()
                         });
@@ -3682,7 +3696,7 @@
             // 상대방 슬롯 (로컬 1, 2, 3) 렌더링
             for (let localOpp = 1; localOpp <= 3; localOpp++) {
                 const globalOpp = localToGlobalSeat(localOpp);
-                if (!state.activeSeats.includes(globalOpp) || globalOpp === net.mySlot) continue;
+                if (globalOpp === -1 || !state.activeSeats.includes(globalOpp) || globalOpp === net.mySlot) continue;
 
                 const oppHand = state.hands[globalOpp] || [];
                 const count = oppHand.length;
