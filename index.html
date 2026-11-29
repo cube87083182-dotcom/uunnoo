@@ -638,6 +638,9 @@
             align-items: center;
             transition: opacity 0.25s ease;
         }
+        .stack-counter-overlay.hidden {
+            display: none !important;
+        }
 
         .stack-counter-number {
             font-family: 'Black Han Sans', sans-serif;
@@ -1578,17 +1581,18 @@
         }
 
         function localToGlobalSeat(localSeat) {
-            if (net.mode !== 'online_guest') return localSeat;
+            if (net.mode !== 'online_guest') {
+                return state.activeSeats.includes(localSeat) ? localSeat : -1;
+            }
             const seats = state.activeSeats;
             const myPos = seats.indexOf(net.mySlot);
+            if (myPos === -1) return -1;
             const n = seats.length;
             if (localSeat === 0) return net.mySlot;
             if (n === 2) {
-                // 2인일 때는 상단(2)만 상대 슬롯이고, 좌(1)·우(3)는 비어있는 슬롯(-1)
                 return localSeat === 2 ? seats[(myPos + 1) % 2] : -1;
             }
             if (n === 3) {
-                // 3인일 때는 좌(1)·우(3)만 상대 슬롯이고, 상단(2)은 비어있는 슬롯(-1)
                 if (localSeat === 2) return -1;
                 const offset = localSeat === 1 ? 1 : 2;
                 return seats[(myPos + offset) % 3];
@@ -1909,6 +1913,7 @@
 
                             const guestName = (msg.name || `친구 ${assignedSlot}`).trim().slice(0, 12);
                             conn._assignedSlot = assignedSlot;
+                            conn._peerId = conn.peer;
                             net.guestConns.push(conn);
                             net.roster.push({
                                 slot: assignedSlot,
@@ -2030,7 +2035,6 @@
 
                             net.mySlot = msg.assignedSlot;
                             net.roster = msg.roster;
-                            bindGuestConnection(conn);
                             showWaitingRoom(true);
                             showToast(`✅ [${rawCode}] 방 대기실에 입장했습니다!`);
                         } else if (msg.type === 'JOIN_REJECTED') {
@@ -2047,6 +2051,8 @@
 
                     conn.send({ type: 'JOIN_ROOM', name: playerNickname });
                 });
+
+                bindGuestConnection(conn);
 
                 conn.on('error', () => {
                     clearTimeout(timeout);
@@ -2178,9 +2184,11 @@
             });
         }
 
-        function bindHostGuestConnection(conn, guestSlot) {
+        function bindHostGuestConnection(conn, initialSlot) {
+            conn._assignedSlot = initialSlot;
             conn.on('data', (msg) => {
                 if (!msg || net.mode !== 'online_host') return;
+                const guestSlot = conn._assignedSlot;
 
                 if (msg.type === 'ACTION_PLAY_CARD') {
                     if (!state.gameActive || state.isAnimating || state.currentPlayer !== guestSlot) return;
@@ -2275,7 +2283,9 @@
                 } else if (msg.type === 'GAME_STARTED') {
                     isQuickMatching = false;
                     net.roster = msg.roster;
-                    net.mySlot = msg.yourSlot !== undefined ? msg.yourSlot : net.mySlot;
+                    if (msg.yourSlot !== undefined && msg.yourSlot !== null) {
+                        net.mySlot = msg.yourSlot;
+                    }
 
                     document.getElementById('quickMatchModal').classList.add('hidden');
                     document.getElementById('quickMatchModal').classList.remove('flex');
@@ -2618,8 +2628,10 @@
                 net.roster.forEach((member, idx) => {
                     member.slot = visualSeats[idx];
                 });
+                net.mySlot = visualSeats[0];
                 state.activeSeats = visualSeats;
             } else {
+                net.mySlot = 0;
                 state.activeSeats = getActiveSeatsByCount(selectedPlayerCount);
             }
 
@@ -2665,8 +2677,8 @@
                 // 각 게스트에게 게임 시작 패킷 전송 (배정된 슬롯 및 갱신된 roster 포함)
                 net.guestConns.forEach((conn, idx) => {
                     if (conn && conn.open) {
-                        const member = net.roster[idx + 1];
-                        const assignedSeat = member ? member.slot : (conn._assignedSlot || 1);
+                        const member = net.roster.find(r => r.peerId === conn.peer) || net.roster[idx + 1];
+                        const assignedSeat = member ? member.slot : state.activeSeats[idx + 1];
                         conn._assignedSlot = assignedSeat;
                         conn.send({
                             type: 'GAME_STARTED',
@@ -3451,10 +3463,7 @@
                     if (net.mode === 'online_host') broadcastStateSync();
                     renderAll();
                 } else {
-                    sortHandArray(state.hands[net.mySlot]);
-                    const msg = `${getPlayerDisplayName(net.mySlot)}님이 낼 수 있는 카드가 없어 다음 차례로 넘어갑니다.`;
-                    showToast(msg);
-                    if (net.mode === 'online_host') broadcastToGuests({ type: 'TOAST', text: msg });
+                    showToast('낼 수 있는 카드가 없어 다음 차례로 넘어갑니다.');
                     state.currentPlayer = getNextPlayerIndex(net.mySlot, 1);
                     if (net.mode === 'online_host') broadcastStateSync();
                     renderAll();
